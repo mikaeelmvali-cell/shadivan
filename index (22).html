@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="مستندات Shadivan نسخه 0.2.2؛ کارت آماری گرافیکی، ارسال تصویر PNG و امنیت مالک">
+<title>مستندات Shadivan 0.2.2 | راهنمای توسعه‌دهندگان</title>
+
+<style>
+:root {
+    --bg: #090812;
+    --panel: #151323;
+    --panel2: #201b30;
+    --purple: #9333ea;
+    --orange: #f5b82e;
+    --text: #f4f1fa;
+    --muted: #aaa4ba;
+    --border: #30283e;
+    --green: #4ade80;
+    --ease-lux: cubic-bezier(.22, 1, .36, 1);
+}
+
+* { box-sizing: border-box; scroll-behavior: smooth; }
+
+body {
+    margin: 0;
+    background:
+      radial-gradient(ellipse at 12% 8%, rgba(147,51,234,.15), transparent 34%),
+      radial-gradient(ellipse at 88% 28%, rgba(245,184,46,.08), transparent 28%),
+      var(--bg);
+    color: var(--text);
+    font-family: Tahoma, Arial, sans-serif;
+    line-height: 2;
+    font-size: 15px;
+}
+
+a { color: #c084fc; text-decoration: none; }
+a:hover { color: var(--orange); }
+
+header {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(115deg, #28113f 0%, #171323 52%, #101018 100%);
+    padding: 64px 8%;
+    border-bottom: 1px solid var(--border);
+}
+
+.logo { font-size: 35px; font-weight: bold; letter-spacing: .12em; color: white; }
+.logo span { color: var(--orange); }
+
+header h1 { max-width: 850px; font-size: clamp(27px, 4vw, 43px); margin: 18px 0 8px; line-height: 1.7; }
+header p { color: #e0d4ed; max-width: 680px; font-size: 17px; line-height: 2.1; }
+
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.hero-actions a { display: inline-flex; align-items: center; padding: 10px 18px; border-radius: 10px; font-weight: bold; }
+.primary-link { background: var(--orange); color: #1a1025; }
+.secondary-link { border: 1px solid #b78be6; color: #f4eaff; background: #ffffff0a; }
+
+.version {
+    display: inline-block;
+    background: #9333ea33;
+    border: 1px solid var(--orange);
+    color: #fde68a;
+    border-radius: 20px;
+    padding: 3px 14px;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 245px minmax(0, 900px);
+    justify-content: center;
+    gap: 24px;
+    padding: 35px 20px;
+}
+
+nav {
+    position: sticky;
+    top: 20px;
+    height: fit-content;
+    max-height: calc(100vh - 40px);
+    overflow: auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 20px;
+}
+
+nav h3 { color: var(--orange); margin-top: 0; }
+nav a { display: block; padding: 7px; color: var(--muted); font-size: 14px; transition: all 250ms ease; }
+nav a:hover { background: var(--panel2); border-radius: 8px; padding-right: 13px; }
+nav a.active { color: #fff; background: #9333ea33; border-right: 3px solid var(--orange); border-radius: 7px; }
+
+main { min-width: 0; }
+
+section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: clamp(19px, 3vw, 30px);
+    margin-bottom: 25px;
+}
+
+h2 { color: #d8b4fe; border-bottom: 1px solid var(--border); padding-bottom: 12px; line-height: 1.7; }
+h3 { color: var(--orange); line-height: 1.7; }
+p, li { color: var(--muted); line-height: 2.15; }
+
+code { direction: ltr; unicode-bidi: isolate; color: #d8b4fe; background: #262033; padding: 2px 6px; border-radius: 5px; }
+
+pre {
+    position: relative;
+    direction: ltr;
+    text-align: left;
+    overflow-x: auto;
+    background: #090910;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 48px 18px 18px;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+pre code { background: none; color: #d4d4e5; padding: 0; }
+
+.copy-code {
+    position: absolute; top: 10px; right: 10px;
+    padding: 5px 10px; font-size: 11px;
+    background: #2a1d3b; color: white;
+    border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+}
+.copy-code:hover { background: var(--purple); }
+
+.tip {
+    border-right: 4px solid var(--orange);
+    background: #f5b82e14;
+    padding: 12px 17px;
+    border-radius: 8px;
+    margin: 20px 0;
+    color: #fcdba2;
+}
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 15px; }
+.card { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 17px; }
+.card h3 { margin-top: 0; }
+
+table { width: 100%; border-collapse: collapse; }
+td, th { border: 1px solid var(--border); padding: 10px; text-align: right; }
+th { background: var(--panel2); color: #d8b4fe; }
+
+footer { text-align: center; padding: 35px; color: var(--muted); border-top: 1px solid var(--border); }
+
+@media(max-width: 800px) {
+    .layout { grid-template-columns: 1fr; padding: 20px 13px; }
+    nav { position: static; max-height: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+    nav h3 { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<header>
+    <div class="logo">SHA<span>DI</span>VAN</div>
+    <h1>ساخت ربات بله با Shadivan و کارت آماری گرافیکی</h1>
+    <p>مستندات رسمی کتابخانه پایتون Shadivan نسخه 0.2.2؛ ساخت ربات غیرهم‌زمان و هم‌زمان، ارسال تصاویر PNG و تولید خودکار کارت آماری گرافیکی با تم بنفش و طلایی.</p>
+    <div class="hero-actions">
+        <a class="primary-link" href="#quickstart">شروع سریع</a>
+        <a class="secondary-link" href="#analytics-card">کارت آماری تصویری</a>
+    </div>
+    <div class="version">مستندات رسمی نسخه 0.2.2 | Shadivan Analytics &amp; Media</div>
+</header>
+
+<div class="layout">
+<nav>
+    <h3>منوی دسترسی سریع</h3>
+    <a href="#intro">۱. معرفی Shadivan</a>
+    <a href="#install">۲. نصب کتابخانه</a>
+    <a href="#quickstart">۳. شروع سریع</a>
+    <a href="#bot">۴. ساخت Bot</a>
+    <a href="#handlers">۵. دریافت پیام‌ها</a>
+    <a href="#commands">۶. Command Handler</a>
+    <a href="#send-message">۷. ارسال پیام</a>
+    <a href="#send-photo">۸. ارسال عکس</a>
+    <a href="#analytics-setup">۹. راه‌اندازی Analytics</a>
+    <a href="#analytics-card">۱۰. کارت آماری تصویری</a>
+    <a href="#owner">۱۱. تعیین مالک</a>
+    <a href="#security">۱۲. امنیت</a>
+    <a href="#database">۱۳. دیتابیس SQLite</a>
+    <a href="#full-example">۱۴. مثال کامل ربات</a>
+    <a href="#methods">۱۵. فهرست متدها</a>
+    <a href="#errors">۱۶. خطاهای رایج</a>
+    <a href="#changelog">۱۷. تغییرات نسخه 0.2.2</a>
+</nav>
+
+<main>
+<section id="intro">
+    <h2>۱. معرفی Shadivan</h2>
+    <p><strong>Shadivan</strong> یک کتابخانه پایتون (غیرهم‌زمان با <code>Bot</code> و هم‌زمان با <code>SyncBot</code>) برای ارتباط مستقیم با Bale Bot API است. در نسخه <strong>0.2.2</strong> قابلیت ارسال تصویر <code>PNG</code> از طریق <code>multipart/form-data</code>، سیستم آمارگیری دائمی SQLite و تولید کارت آماری گرافیکی اختصاصی اضافه شده است.</p>
+    <div class="cards">
+        <div class="card"><h3>ارتباط سریع Async</h3><p>مبتنی بر <code>httpx</code> برای پردازش غیرهم‌زمان پیام‌ها</p></div>
+        <div class="card"><h3>ارسال تصویر PNG</h3><p>پشتیبانی از فایل محلی و <code>io.BytesIO</code> با <code>sendPhoto</code></p></div>
+        <div class="card"><h3>کارت آماری گرافیکی</h3><p>رندر خودکار با Pillow در تم بنفش و طلایی و پشتیبانی RTL</p></div>
+        <div class="card"><h3>امنیت مالک</h3><p>کنترل دسترسی سطح هسته کتابخانه با <code>set_owner</code></p></div>
+    </div>
+</section>
+
+<section id="install">
+    <h2>۲. نصب کتابخانه</h2>
+    <p>Shadivan به Python نسخه 3.10 یا جدیدتر نیاز دارد. با دستور زیر کتابخانه به همراه وابستگی‌های <code>httpx</code>، <code>requests</code> و <code>Pillow</code> نصب می‌شود:</p>
+<pre><code>python -m pip install --upgrade shadivan==0.2.2</code></pre>
+<pre><code>python -c "import shadivan; print(shadivan.__version__)"</code></pre>
+</section>
+
+<section id="quickstart">
+    <h2>۳. شروع سریع</h2>
+<pre><code>import asyncio
+from shadivan import Bot
+
+bot = Bot("YOUR_BOT_TOKEN")
+
+@bot.command("/start")
+async def start(message):
+    await message.reply("سلام! به ربات شاد‌یوان خوش آمدید.")
+
+@bot.on_message()
+async def echo(message):
+    if message.text:
+        await message.reply(f"پیام شما: {message.text}")
+
+asyncio.run(bot.run())</code></pre>
+</section>
+
+<section id="bot">
+    <h2>۴. ساخت Bot</h2>
+<pre><code>from shadivan import Bot
+
+async def main():
+    async with Bot("YOUR_BOT_TOKEN") as bot:
+        me = await bot.get_me()
+        print(me)</code></pre>
+</section>
+
+<section id="handlers">
+    <h2>۵. دریافت پیام‌ها</h2>
+<pre><code>@bot.on_message()
+async def handle_message(message):
+    if message.text in ("آمار", "امار"):
+        await bot.send_analytics(message)</code></pre>
+</section>
+
+<section id="commands">
+    <h2>۶. Command Handler</h2>
+<pre><code>@bot.command("/start")
+async def start_handler(message):
+    await message.reply("خوش آمدید!")</code></pre>
+</section>
+
+<section id="send-message">
+    <h2>۷. ارسال پیام</h2>
+<pre><code>await bot.send_message(
+    chat_id=message.chat.id,
+    text="سلام از Shadivan 0.2.2"
+)</code></pre>
+</section>
+
+<section id="send-photo">
+    <h2>۸. ارسال عکس</h2>
+    <p>متد <code>bot.send_photo</code> تصاویر <code>PNG</code> را از مسیر فایل محلی، بایت خام یا بافر <code>io.BytesIO</code> دریافت کرده و با استاندارد <code>multipart/form-data</code> به متد واقعی <code>sendPhoto</code> در Bale Bot API می‌فرستد:</p>
+<pre><code>await bot.send_photo(
+    chat_id=message.chat.id,
+    photo=image,
+    caption="Shadivan Analytics"
+)</code></pre>
+</section>
+
+<section id="analytics-setup">
+    <h2>۹. راه‌اندازی Analytics</h2>
+<pre><code>analytics = bot.enable_analytics(
+    db_path="./data/analytics.sqlite3"
+)</code></pre>
+</section>
+
+<section id="analytics-card">
+    <h2>۱۰. طراحی و ارسال کارت آماری</h2>
+    <ul>
+        <li>تعداد کل کاربران یکتا</li>
+        <li>تعداد کل استارت‌ها (<code>/start</code>)</li>
+        <li>تعداد گروه‌های فعال ربات</li>
+        <li>کاربران جدید امروز</li>
+        <li>کاربران فعال در ۳۰ روز اخیر</li>
+        <li>کاربران ثبت‌شده در ۷ روز اخیر</li>
+        <li>نمودار ستونی رشد کاربران جدید در ۷ روز اخیر</li>
+        <li>تاریخ و ساعت دقیق تولید گزارش (UTC)</li>
+    </ul>
+<pre><code>image = analytics.render_card()
+await bot.send_photo(
+    chat_id=message.chat.id,
+    photo=image
+)</code></pre>
+</section>
+
+<section id="owner">
+    <h2>۱۱. تعیین مالک</h2>
+<pre><code>bot.set_owner(839768370)
+
+@bot.on_message()
+async def handle_message(message):
+    if message.text in ("آمار", "امار"):
+        await bot.send_analytics(message)</code></pre>
+</section>
+
+<section id="security">
+    <h2>۱۲. امنیت</h2>
+    <ul>
+        <li><strong>بررسی شناسه فرستنده:</strong> متد <code>send_analytics</code> مقدار <code>message.from_user.id</code> را با <code>owner_id</code> مقایسه می‌کند، نه <code>message.chat.id</code> را؛ بنابراین کاربران عادی در گروه‌ها نیز امکان دریافت گزارش را ندارند.</li>
+        <li><strong>رفتار ایمن در نبود مالک:</strong> اگر <code>bot.set_owner()</code> فراخوانی نشده باشد، <code>send_analytics</code> هیچ تصویری تولید یا ارسال نمی‌کند.</li>
+        <li><strong>محافظت از توکن:</strong> توکن ربات در هیچ پیام خطا یا خروجی <code>repr</code> کلاینت ظاهر نمی‌شود.</li>
+    </ul>
+</section>
+
+<section id="database">
+    <h2>۱۳. دیتابیس SQLite</h2>
+    <ul>
+        <li>شناسه کاربر (<code>user_id</code>) کلید اصلی جدول <code>users</code> است؛ اجرای چندباره <code>/start</code> توسط یک کاربر، تعداد کل کاربران یکتا را افزایش نمی‌دهد.</li>
+        <li>دیتابیس‌های ایجادشده در نسخه <code>0.2.0</code> هنگام اتصال در نسخه <code>0.2.2</code> به‌صورت خودکار و بدون از دست دادن داده‌های قبلی مهاجرت داده می‌شوند.</li>
+    </ul>
+</section>
+
+<section id="full-example">
+    <h2>۱۴. مثال کامل ربات</h2>
+<pre><code>import asyncio
+from shadivan import Bot
+
+bot = Bot("BOT_TOKEN")
+
+bot.set_owner(839768370)
+
+bot.enable_analytics(
+    db_path="./data/analytics.sqlite3"
+)
+
+@bot.command("/start")
+async def start(message):
+    await message.reply("سلام!")
+
+@bot.on_message()
+async def handle_message(message):
+    if message.text in ("آمار", "امار"):
+        await bot.send_analytics(message)
+
+asyncio.run(bot.run())</code></pre>
+</section>
+
+<section id="methods">
+    <h2>۱۵. فهرست متدها</h2>
+    <table>
+        <tr><th>متد</th><th>توضیح</th></tr>
+        <tr><td><code>bot.set_owner(user_id)</code></td><td>تنظیم شناسه عددی مالک ربات</td></tr>
+        <tr><td><code>bot.enable_analytics(db_path)</code></td><td>فعال‌سازی دیتابیس SQLite و بازگرداندن رندرر کارت</td></tr>
+        <tr><td><code>analytics.render_card()</code></td><td>تولید تصویر PNG کارت آماری به صورت <code>io.BytesIO</code></td></tr>
+        <tr><td><code>await bot.send_photo(chat_id, photo, caption)</code></td><td>ارسال تصویر PNG از فایل محلی یا <code>BytesIO</code></td></tr>
+        <tr><td><code>await bot.send_analytics(message)</code></td><td>بررسی مالک و ارسال کارت آماری به گفتگوی پیام</td></tr>
+        <tr><td><code>await bot.send_message(chat_id, text)</code></td><td>ارسال پیام متنی</td></tr>
+    </table>
+</section>
+
+<section id="errors">
+    <h2>۱۶. خطاهای رایج</h2>
+    <table>
+        <tr><th>خطا</th><th>علت وقوع</th></tr>
+        <tr><td><code>NetworkError</code></td><td>اختلال ارتباط شبکه یا پایان زمان انتظار درخواست</td></tr>
+        <tr><td><code>APIError</code></td><td>پاسخ خطای رسمی از Bale Bot API</td></tr>
+        <tr><td><code>ShadivanError</code></td><td>خطای داخلی کتابخانه</td></tr>
+    </table>
+</section>
+
+<section id="changelog">
+    <h2>۱۷. تغییرات نسخه 0.2.2</h2>
+    <ul>
+        <li>افزودن متد <code>send_photo</code> به <code>Bot</code> و <code>SyncBot</code> با آپلود واقعی <code>multipart/form-data</code>.</li>
+        <li>پیاده‌سازی <code>AnalyticsRenderer.render_card()</code> برای تولید کارت گرافیکی PNG بنفش و طلایی با پشتیبانی فارسی/RTL.</li>
+        <li>افزودن <code>bot.set_owner()</code> و <code>await bot.send_analytics(message)</code> با بررسی سخت‌گیرانه <code>from_user.id</code>.</li>
+        <li>ثبت خودکار گروه‌ها در <code>AnalyticsCollector</code> و مهاجرت خودکار دیتابیس SQLite نسخه 0.2.0.</li>
+    </ul>
+</section>
+</main>
+</div>
+
+<footer>
+    <div class="logo">SHA<span>DI</span>VAN</div>
+    <p>راهنمای Shadivan | مستندات رسمی نسخه 0.2.2</p>
+    <p>ساخته‌شده توسط میکاییل شاه‌ولی</p>
+</footer>
+
+<script>
+document.querySelectorAll("pre").forEach(block => {
+    const button = document.createElement("button");
+    button.className = "copy-code";
+    button.type = "button";
+    button.textContent = "کپی کد";
+    button.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(block.querySelector("code").innerText);
+            button.textContent = "کپی شد";
+            setTimeout(() => button.textContent = "کپی کد", 1400);
+        } catch {
+            button.textContent = "کپی نشد";
+        }
+    });
+    block.appendChild(button);
+});
+</script>
+</body>
+</html>
